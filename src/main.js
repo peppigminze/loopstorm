@@ -11,6 +11,7 @@ import { createInput } from './ui/input.js';
 import { createAudio } from './ui/audio.js';
 import { createFx } from './ui/fx.js';
 import { createScreens } from './ui/screens.js';
+import { mountBar } from './ui/pmbar.js';
 
 const STEP = 1 / 60;
 
@@ -84,6 +85,21 @@ async function boot() {
     overdrive(go) { if (run && run.pendingOverdrive) { decideOverdrive(run, go); screens.hideOverlay(); inp.reset(); } },
     again() { screens.hideOverlay(); startRun(); },
     toMenu() { screens.hideOverlay(); toMenu(); }
+  };
+  // Gemeinsame peppigminze-Leiste: hängt nach jedem Menü-Rendern im Platzhalter über dem Kopf
+  let pmKit = null;
+  api.afterRender = (menuEl) => {
+    const slot = menuEl.querySelector('.pm-top');
+    if (!slot) return;
+    if (pmKit) { pmKit.setContainer(slot); return; }
+    pmKit = mountBar({
+      container: slot,
+      mode: () => mode,
+      settings: () => save.settings,
+      setSetting: (k, v) => api.setSetting(k, v),
+      refresh: () => { if (mode === 'menu' && !screens.overlayOpen()) screens.renderMenu(); },
+      openTab: (id, anchor) => screens.openTab(id, anchor),
+    });
   };
   const screens = createScreens(document.getElementById('ui'), api);
 

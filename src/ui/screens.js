@@ -30,7 +30,7 @@ export function createScreens(root, api) {
 
   function header() {
     const s = S(), need = xpNext(s.level);
-    return `<header class="top"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30 C 2 10, 30 2, 32 18 S 14 34, 20 20 S 36 8, 38 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>LOOPSTORM</span></div>
+    return `<div class="pm-top"></div><header class="top"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30 C 2 10, 30 2, 32 18 S 14 34, 20 20 S 36 8, 38 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>LOOPSTORM</span></div>
       <div class="wallet"><span class="dust">✦ ${fmt(s.dust)}</span><span class="shard">◆ ${fmt(s.shards)}</span>
       <span class="lvl" title="Konto-Level">Lv ${s.level}<i style="width:${Math.min(100, s.xp / need * 100).toFixed(1)}%"></i></span></div></header>`;
   }
@@ -178,6 +178,7 @@ export function createScreens(root, api) {
     const sc = menu.querySelector('.body') ? menu.querySelector('.body').scrollTop : 0;
     menu.innerHTML = header() + `<div class="body">${body}</div>` + tabs();
     const b = menu.querySelector('.body'); if (b) b.scrollTop = sc;
+    if (api.afterRender) api.afterRender(menu); // z. B. gemeinsame peppigminze-Leiste neu einhängen
   }
 
   // ---------------- Overlays ----------------
@@ -291,6 +292,13 @@ export function createScreens(root, api) {
     showMenu() { menu.classList.remove('hidden'); renderMenu(); },
     hideMenu() { menu.classList.add('hidden'); },
     get tab() { return tab; },
+    // Tab von aussen öffnen (peppigminze-Leiste: Einstellungen/Anleitung), optional zu einer Überschrift scrollen
+    openTab(id, anchor) {
+      tab = id; renderMenu();
+      const b = menu.querySelector('.body'); if (!b) return;
+      const h = anchor ? [...b.querySelectorAll('h2')].find((x) => x.textContent.trim().toLowerCase().startsWith(anchor)) : null;
+      b.scrollTop = h ? Math.max(0, h.offsetTop - b.offsetTop - 8) : 0;
+    },
     overlayOpen() { return !ov.classList.contains('hidden'); },
     overlayKind() { const m = ov.querySelector('.modal'); return m ? m.classList[1] : null; },
     clickOverlay(sel) { const b = ov.querySelector(sel); if (b && !b.disabled) b.click(); }

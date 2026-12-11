@@ -39,8 +39,11 @@ const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const script = `'use strict';\nwindow.__DATA__ = ${JSON.stringify(data)};\n${js}`.replace(/<\/script/gi, '<\\/script');
 html = html.replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}</style>`);
+// Gemeinsame peppigminze-Leiste ebenfalls inline, damit die Datei selbständig bleibt
+const kit = fs.readFileSync(path.join(root, 'pm-kit.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+html = html.replace('<script src="pm-kit.js"></script>', () => `<script>\n${kit}</script>`);
 html = html.replace('<script type="module" src="main.js"></script>', () => `<script>\n(function () {\n${script}\n})();\n</script>`);
-if (html.includes('src="main.js"') || html.includes('href="style.css"')) throw new Error('Ersetzung fehlgeschlagen');
+if (html.includes('src="main.js"') || html.includes('href="style.css"') || html.includes('src="pm-kit.js"')) throw new Error('Ersetzung fehlgeschlagen');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), html);
 // Syntax-Check des gebündelten Skripts

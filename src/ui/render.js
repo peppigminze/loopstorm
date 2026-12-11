@@ -366,8 +366,18 @@ export function createRenderer(canvas) {
     if (w.frenzyT > 0) txt('RASEREI ' + Math.ceil(w.frenzyT) + 's', cx, 58, 11, '#ffd700', 'center', 800);
     // Staub + Pause
     const P = L.pause;
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(P.x, P.y, P.w, P.h);
-    ctx.fillStyle = '#fff'; ctx.fillRect(P.x + 14, P.y + 12, 5, 18); ctx.fillRect(P.x + 23, P.y + 12, 5, 18);
+    // Pause-Knopf im Stil der gemeinsamen peppigminze-Leiste: rund, feine Linie, zwei abgerundete Balken
+    const pr = P.w / 2, pcx = P.x + pr, pcy = P.y + pr, ps = 20 / 24;
+    ctx.beginPath(); ctx.arc(pcx, pcy, pr - 0.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(18,12,28,0.45)'; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(236,232,255,0.82)';
+    for (const bx of [6, 14]) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(pcx - 10 + bx * ps, pcy - 10 + 5 * ps, 4 * ps, 14 * ps, 1.2 * ps);
+      else ctx.rect(pcx - 10 + bx * ps, pcy - 10 + 5 * ps, 4 * ps, 14 * ps);
+      ctx.fill();
+    }
     txt('✦ ' + Math.floor(w.dust).toLocaleString('de-CH'), P.x - 10, 22, 15, pal.star, 'right', 800);
     if (w.c.chests > 0) txt('▣ ' + w.c.chests, P.x - 10, 42, 12, '#ffd700', 'right', 800);
     // Combo
